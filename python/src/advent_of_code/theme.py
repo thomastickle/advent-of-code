@@ -13,7 +13,7 @@ class YearTheme:
     unsolved: str
 
 
-THEMES = {2026: YearTheme("🍇", "🍬 gumdrop")}
+THEMES = {2026: YearTheme("🍇", "🍬")}
 DEFAULT_THEME = YearTheme("⭐", "🎁 wrapped")
 
 

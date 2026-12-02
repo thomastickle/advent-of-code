@@ -236,7 +236,7 @@ def format_outcome(outcome, year, failed, elapsed):
     if isinstance(outcome, FreeStar):
         return "🎄 free star"
     if isinstance(outcome, Wrapped):
-        return color(f"{theme.unsolved} (unsolved)", "33")
+        return color(theme.unsolved, "33")
     if elapsed is None:
         return color(f"📜 {outcome}", "33")
     return color(f"{theme.solved} {outcome}", "32")

@@ -4,33 +4,6 @@ from math import prod
 
 from advent_of_code.answers import print_answers
 
-def part1(container_ids: list[int]) -> int:
-    """Return the product of the three most common container IDs.
-
-    Args:
-        container_ids: List of container IDs.
-
-    Returns:
-        The product of the three most common IDs.
-    """
-    counts = Counter(container_ids)
-    top_three = counts.most_common(3)
-    return prod(value for value, _ in top_three)
-
-
-def part2(container_ids: list[int]) -> int:
-    """Return the product of the three least common container IDs.
-
-    Args:
-        container_ids: List of container IDs.
-
-    Returns:
-        The product of the three least common IDs.
-    """
-    counts = Counter(container_ids)
-    bottom_three = counts.most_common()[-3:]
-    return prod(value for value, _ in bottom_three)
-
 
 def solve(puzzle_input: str) -> tuple[int, int]:
     """Solve both parts of Day 1.
@@ -39,14 +12,16 @@ def solve(puzzle_input: str) -> tuple[int, int]:
         puzzle_input: Container IDs as integers, one per line.
 
     Returns:
-        A tuple containing the answers to parts 1 and 2.
+        A tuple containing the product of the three most common IDs, followed by
+        the product of the three least common IDs.
 
     Raises:
         ValueError: If a line is not a valid integer.
     """
     container_ids = [int(line) for line in puzzle_input.splitlines()]
-    part1_result = part1(container_ids)
-    part2_result = part2(container_ids)
+    ranked_ids = Counter(container_ids).most_common()
+    part1_result = prod(value for value, _ in ranked_ids[:3])
+    part2_result = prod(value for value, _ in ranked_ids[-3:])
     return part1_result, part2_result
 
 

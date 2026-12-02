@@ -59,7 +59,7 @@ class CliTests(unittest.TestCase):
     def test_year_theme_and_outcomes(self):
         """Check plain outcome text independently of terminal color settings."""
         self.assertEqual("🍇 42", cli.format_outcome("42", 2026, False, 1))
-        self.assertIn("gumdrop", cli.format_outcome(cli.Wrapped("wrapped"), 2026, False, None))
+        self.assertEqual("🍬", cli.format_outcome(cli.Wrapped("wrapped"), 2026, False, None))
         self.assertEqual("⭐ 42", cli.format_outcome("42", 2015, False, 1))
         self.assertEqual("🍇 wrapped", cli.format_outcome("wrapped", 2026, False, 1))
         self.assertIn("no input", cli.format_outcome("no input yet", 2026, False, None))
