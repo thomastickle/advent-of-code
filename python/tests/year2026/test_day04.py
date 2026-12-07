@@ -3,7 +3,7 @@
 import unittest
 
 from advent_of_code.testing import full_input_tests, pending
-from advent_of_code.year2026.day04.day04 import part1, part2
+from advent_of_code.year2026.day04 import part1, part2
 
 
 PART2_EXAMPLE = """\

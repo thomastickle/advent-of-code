@@ -64,16 +64,13 @@ def discover(root=None):
         Discovered days sorted by year and day.
     """
     root = Path(root) if root is not None else Path(__file__).parent
-    entries = []
-    for year in root.iterdir():
-        if not year.is_dir() or not re.fullmatch(r"year\d{4}", year.name):
-            continue
-        for day in year.iterdir():
-            if not day.is_dir() or not re.fullmatch(r"day\d{2}", day.name):
-                continue
-            file = day / (day.name + ".py")
-            if file.is_file():
-                entries.append(Day(int(year.name[4:]), int(day.name[3:]), file))
+    entries = [
+        Day(int(year.name[4:]), int(file.stem[3:]), file)
+        for year in root.iterdir()
+        if year.is_dir() and re.fullmatch(r"year\d{4}", year.name)
+        for file in year.iterdir()
+        if file.is_file() and re.fullmatch(r"day\d{2}\.py", file.name)
+    ]
     return sorted(entries, key=lambda entry: (entry.year, entry.day))
 
 
@@ -176,7 +173,7 @@ def choose(entries, selection):
     year, day, part = selection
     years = sorted({entry.year for entry in entries})
     if not years:
-        raise UsageError("No yearYYYY/dayNN/dayNN.py solutions found")
+        raise UsageError("No yearYYYY/dayNN.py solutions found")
     if year is None:
         year = select("Year", ["all", *years])
     if year != "all" and year not in years:
@@ -212,9 +209,7 @@ def load_day(entry):
     Raises:
         ImportError: If the module cannot be imported.
     """
-    return importlib.import_module(
-        f"advent_of_code.year{entry.year}.day{entry.day:02}.day{entry.day:02}"
-    )
+    return importlib.import_module(f"advent_of_code.year{entry.year}.day{entry.day:02}")
 
 
 def run_day(entry, parts):

@@ -12,7 +12,7 @@ uv run python -m advent_of_code.year2026.day01.day01
 uv run python -m unittest discover -s tests -v
 ```
 
-The runner discovers `src/advent_of_code/yearYYYY/dayNN/dayNN.py`. Omitted selections are prompted for,
+The runner discovers `src/advent_of_code/yearYYYY/dayNN.py`. Omitted selections are prompted for,
 except below `all`, which selects everything. A day exports `part1(input)` and `part2(input)`, each
 returning one answer; the runner calls and times only the parts selected, and prints each part's time and
 the day's total. Answers are checked against `dayNN.expected.json`: the first column shows `[★ ·]`, a star for

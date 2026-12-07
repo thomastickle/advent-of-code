@@ -23,10 +23,12 @@ class CliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as directory:
             root = Path(directory)
             for name in (
-                "year2020/day02/day02.py",
-                "year2015/day01/day01.py",
-                "year2015/day03/wrong.py",
-                "2015/day04/day04.py",
+                "year2020/day02.py",
+                "year2015/day01.py",
+                "year2015/wrong.py",
+                "year2015/day05.txt",
+                "year2015/day06/day06.py",
+                "2015/day04.py",
             ):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -233,7 +235,7 @@ class CliTests(unittest.TestCase):
     def test_load_discovered_module(self):
         with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as directory:
             root = Path(directory)
-            path = root / "year2099" / "day01" / "day01.py"
+            path = root / "year2099" / "day01.py"
             path.parent.mkdir(parents=True)
             path.write_text(
                 "def part1(data):\n    return len(data)\n\n\n"
@@ -250,7 +252,6 @@ class CliTests(unittest.TestCase):
                 self.assertFalse(any(part.failed for part in result))
             finally:
                 for name in (
-                    "advent_of_code.year2099.day01.day01",
                     "advent_of_code.year2099.day01",
                     "advent_of_code.year2099",
                 ):
