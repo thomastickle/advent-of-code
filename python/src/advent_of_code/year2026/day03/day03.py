@@ -2,10 +2,10 @@
 from collections import defaultdict
 from itertools import combinations
 
-from advent_of_code.answers import print_answers, UNSOLVED
+from advent_of_code.answers import print_answers
 
 
-def part1(trees: set[tuple[int, int]], trees_by_row: dict[int, list[int]]) -> int:
+def count_aligned_squares(trees: set[tuple[int, int]], trees_by_row: dict[int, list[int]]) -> int:
     """Count grid-aligned squares with a tree at each corner.
 
     Args:
@@ -24,7 +24,7 @@ def part1(trees: set[tuple[int, int]], trees_by_row: dict[int, list[int]]) -> in
     return square_count
 
 
-def part2(trees: set[tuple[int, int]]) -> int:
+def count_squares(trees: set[tuple[int, int]]) -> int:
     """Count squares of any orientation with a tree at each corner.
 
     Args:
@@ -57,32 +57,58 @@ def part2(trees: set[tuple[int, int]]) -> int:
     return matching_sides // 4
 
 
-def solve(puzzle_input: str) -> tuple[int, int]:
-    """Solve both parts of Day 3.
+def parse_trees(puzzle_input: str) -> set[tuple[int, int]]:
+    """Find the trees in the grid.
 
     Args:
         puzzle_input: A grid of cells, with "#" marking a tree.
 
     Returns:
-        A tuple containing the answers to parts 1 and 2, in that order.
-
+        Tree coordinates as (row, column) pairs.
     """
-
     grid: list[list[str]] = [list(row) for row in puzzle_input.splitlines()]
 
-    trees = {
+    return {
         (row, column)
         for row, cells in enumerate(grid)
         for column, cell in enumerate(cells)
         if cell == "#"
     }
 
+
+def group_by_row(trees: set[tuple[int, int]]) -> dict[int, list[int]]:
+    """Group tree columns by row.
+
+    Args:
+        trees: Tree coordinates as (row, column) pairs.
+
+    Returns:
+        Tree columns for each row, sorted from left to right.
+    """
     trees_by_row = defaultdict(list)
     for row, column in sorted(trees):
         trees_by_row[row].append(column)
+    return trees_by_row
 
-    return part1(trees, trees_by_row), part2(trees)
+
+def part1(puzzle_input: str) -> int:
+    """Count grid-aligned squares with a tree at each corner.
+
+    Args:
+        puzzle_input: A grid of cells, with "#" marking a tree.
+    """
+    trees = parse_trees(puzzle_input)
+    return count_aligned_squares(trees, group_by_row(trees))
+
+
+def part2(puzzle_input: str) -> int:
+    """Count squares of any orientation with a tree at each corner.
+
+    Args:
+        puzzle_input: A grid of cells, with "#" marking a tree.
+    """
+    return count_squares(parse_trees(puzzle_input))
 
 
 if __name__ == "__main__":
-    print_answers(2026, 3, solve)
+    print_answers(2026, 3, part1, part2)

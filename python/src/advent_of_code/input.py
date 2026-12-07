@@ -6,7 +6,9 @@ from pathlib import Path
 
 
 def input_path(year: int, day: int) -> Path:
-    root = Path(os.environ.get("AOC_INPUTS_DIR", Path(__file__).resolve().parents[3] / "inputs"))
+    root = Path(
+        os.environ.get("AOC_INPUTS_DIR", Path(__file__).resolve().parents[3] / "inputs")
+    )
     return root / str(year) / f"day{day:02}.txt"
 
 

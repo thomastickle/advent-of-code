@@ -1,7 +1,7 @@
 import unittest
 
-from advent_of_code.testing import answer, full_input_tests, pending
-from advent_of_code.year2026.day01.day01 import solve
+from advent_of_code.testing import full_input_tests, pending
+from advent_of_code.year2026.day01.day01 import part1, part2
 
 
 EXAMPLE_INPUT = """\
@@ -35,12 +35,12 @@ class ExampleTests(unittest.TestCase):
     @pending
     def test_part1(self):
         """Check the product of the most common IDs in the example."""
-        self.assertEqual(answer(solve(EXAMPLE_INPUT), 1), 186276)
+        self.assertEqual(part1(EXAMPLE_INPUT), 186276)
 
     @pending
     def test_part2(self):
         """Check the product of the least common IDs in the example."""
-        self.assertEqual(answer(solve(EXAMPLE_INPUT), 2), 193050)
+        self.assertEqual(part2(EXAMPLE_INPUT), 193050)
 
 
-FullInputTests = full_input_tests(2026, 1, solve)
+FullInputTests = full_input_tests(2026, 1, part1, part2)

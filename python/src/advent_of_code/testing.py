@@ -3,7 +3,7 @@
 from functools import wraps
 from unittest import SkipTest
 
-from advent_of_code.answers import UNSOLVED
+from advent_of_code.answers import is_not_implemented
 from advent_of_code.input import input_path, read_expected, read_input
 
 
@@ -16,63 +16,44 @@ def pending(function):
     Returns:
         A function that skips only for NotImplementedError("not implemented").
     """
+
     @wraps(function)
     def wrapper(*args, **kwargs):
         """Run the test and turn the standard unfinished-part error into a skip."""
         try:
             return function(*args, **kwargs)
         except NotImplementedError as error:
-            if str(error).lower() != "not implemented":
+            if not is_not_implemented(error):
                 raise
             raise SkipTest("not implemented") from error
 
     return wrapper
 
 
-def answer(answers, part):
-    """Select a solved answer from a two-part result.
-
-    Args:
-        answers: Two-item sequence containing the puzzle's answers.
-        part: Part number, either 1 or 2.
-
-    Returns:
-        The requested answer.
-
-    Raises:
-        ValueError: If part is not 1 or 2.
-        NotImplementedError: If the requested answer is marked unsolved.
-    """
-    if part not in (1, 2):
-        raise ValueError("part must be 1 or 2")
-    value = answers[part - 1]
-    if value is UNSOLVED:
-        raise NotImplementedError("not implemented")
-    return value
-
-
-def full_input_tests(year, day, solve):
-    """Create full-input tests that share one solver result.
+def full_input_tests(year, day, part1, part2):
+    """Create tests that check each part against its recorded full-input answer.
 
     Args:
         year: Puzzle year used to find the input and recorded answers.
         day: Puzzle day, from 1 to 25.
-        solve: Function accepting puzzle input and returning both answers.
+        part1: Solver for part 1, accepting the puzzle input.
+        part2: Solver for part 2, or None on day 25, which has no part 2 puzzle.
 
     Returns:
         A test case class named for the year and day.
     """
     import unittest
 
+    solvers = {1: part1, 2: part2}
+
     class FullInputTests(unittest.TestCase):
-        """Check recorded answers against one shared full-input solve."""
+        """Check recorded answers against each part's full-input result."""
 
         @classmethod
         def setUpClass(cls):
             """Read the input and expected answers for this day's tests."""
             cls.puzzle_input = read_input(year, day)
             cls.expected = read_expected(year, day)
-            cls.answers = None
 
         @pending
         def check_part(self, part):
@@ -88,9 +69,7 @@ def full_input_tests(year, day, solve):
             key = f"part{part}"
             if key not in self.expected:
                 self.skipTest("expected answer not recorded yet")
-            if type(self).answers is None:
-                type(self).answers = solve(self.puzzle_input)
-            self.assertEqual(answer(type(self).answers, part), self.expected[key])
+            self.assertEqual(solvers[part](self.puzzle_input), self.expected[key])
 
         def test_part1(self):
             """Check the recorded answer for part 1."""

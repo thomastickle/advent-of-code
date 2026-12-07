@@ -51,17 +51,5 @@ def part2(program: str) -> int:
     return total_distance
 
 
-def solve(puzzle_input: str) -> tuple[int, int]:
-    """Solve both parts of Day 2.
-
-    Args:
-        puzzle_input: Waypoint color instructions using the letters in COLORS.
-
-    Returns:
-        A tuple containing the answers to parts 1 and 2.
-
-    """
-    return part1(puzzle_input), part2(puzzle_input)
-
 if __name__ == "__main__":
-    print_answers(2026, 2, solve)
+    print_answers(2026, 2, part1, part2)

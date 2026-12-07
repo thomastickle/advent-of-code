@@ -46,11 +46,30 @@ def color(text, code):
 
 def banner():
     """Return the runner's Christmas tree and title."""
-    rows = ("       ★", "      /●\\", "     /_●_\\", "    /●___●\\",
-            "   /__●_●__\\", "  /●___●___●\\", " /__●_____●__\\", "      |||")
+    rows = (
+        "       ★",
+        "      /●\\",
+        "     /_●_\\",
+        "    /●___●\\",
+        "   /__●_●__\\",
+        "  /●___●___●\\",
+        " /__●_____●__\\",
+        "      |||",
+    )
     ornaments = iter(("31", "33", "36", "35") * 4)
-    tree = "\n".join("".join(color(character, next(ornaments) if character == "●" else
-                                   "33" if character in "★|" else "32")
-                             for character in row) for row in rows)
+    tree = "\n".join(
+        "".join(
+            color(
+                character,
+                next(ornaments)
+                if character == "●"
+                else "33"
+                if character in "★|"
+                else "32",
+            )
+            for character in row
+        )
+        for row in rows
+    )
     title = color("❄  Advent of Code · Python  ❄", "36")
     return f"\n{tree}\n   🎁  🎁  🎁\n\n{title}\n"

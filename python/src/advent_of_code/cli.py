@@ -3,11 +3,11 @@ import importlib
 import re
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
-from advent_of_code.answers import UNSOLVED
-from advent_of_code.input import input_path, read_input
+from advent_of_code.answers import is_not_implemented
+from advent_of_code.input import input_path, read_expected, read_input
 from advent_of_code.menu import select_choice
 from advent_of_code.theme import banner, color, theme_for
 
@@ -15,9 +15,27 @@ from advent_of_code.theme import banner, color, theme_for
 @dataclass(frozen=True)
 class Day:
     """Identify a discovered puzzle module by year, day, and file path."""
+
     year: int
     day: int
     file: Path
+
+
+ANSWER_WIDTH = 18
+COLUMN_SEPARATOR = " │ "
+
+
+@dataclass(frozen=True)
+class PartResult:
+    """Hold one part's outcome, its solver time in milliseconds, and whether it failed.
+
+    `correct` is None when there is no recorded answer to compare against.
+    """
+
+    outcome: str
+    elapsed: float | None = None
+    failed: bool = False
+    correct: bool | None = None
 
 
 class UsageError(Exception):
@@ -93,7 +111,8 @@ def parse_selection(argv):
         A tuple of year, day, and part selections; omitted values are None.
 
     Raises:
-        UsageError: If there are too many positional arguments or a selection is invalid.
+        UsageError: If there are too many positional arguments or a selection is
+            invalid.
         SystemExit: If argparse encounters invalid options or displays help.
     """
     parser = argparse.ArgumentParser(description="Run Advent of Code solutions")
@@ -104,8 +123,10 @@ def parse_selection(argv):
     if len(args.positionals) > 3:
         raise UsageError("Expected at most year, day and part")
     positional = args.positionals + [None] * (3 - len(args.positionals))
-    return tuple(parse_level(name, getattr(args, name) or positional[index])
-                 for index, name in enumerate(("year", "day", "part")))
+    return tuple(
+        parse_level(name, getattr(args, name) or positional[index])
+        for index, name in enumerate(("year", "day", "part"))
+    )
 
 
 def select(label, options):
@@ -159,14 +180,21 @@ def choose(entries, selection):
     if year is None:
         year = select("Year", ["all", *years])
     if year != "all" and year not in years:
-        raise UsageError(f"No solutions for year {year}; available: {', '.join(map(str, years))}")
-    days = sorted({entry.day for entry in entries if year == "all" or entry.year == year})
+        raise UsageError(
+            f"No solutions for year {year}; available: {', '.join(map(str, years))}"
+        )
+    days = sorted(
+        {entry.day for entry in entries if year == "all" or entry.year == year}
+    )
     if day is None:
         day = "all" if year == "all" else select("Day", ["all", *days])
     if part is None:
         part = "all" if day == "all" else select("Part", ["all", 1, 2])
-    picked = [entry for entry in entries
-              if (year == "all" or entry.year == year) and (day == "all" or entry.day == day)]
+    picked = [
+        entry
+        for entry in entries
+        if (year == "all" or entry.year == year) and (day == "all" or entry.day == day)
+    ]
     if not picked:
         raise UsageError(f"No day {day} under year {year}")
     return picked, [1, 2] if part == "all" else [part]
@@ -184,62 +212,217 @@ def load_day(entry):
     Raises:
         ImportError: If the module cannot be imported.
     """
-    return importlib.import_module(f"advent_of_code.year{entry.year}.day{entry.day:02}.day{entry.day:02}")
+    return importlib.import_module(
+        f"advent_of_code.year{entry.year}.day{entry.day:02}.day{entry.day:02}"
+    )
 
 
 def run_day(entry, parts):
-    """Run a day's solver once and collect the requested results.
+    """Run each requested part of a day and check it against the recorded answers.
 
     Args:
         entry: Discovered day to run.
         parts: Part numbers to report, in display order.
 
     Returns:
-        A tuple of outcome strings, elapsed milliseconds or None, and an error flag.
+        One PartResult per requested part, in the same order.
     """
     try:
         module = load_day(entry)
-        solve = getattr(module, "solve", None)
-        if not callable(solve):
-            raise ValueError("the day does not export solve()")
-        puzzle_input = read_input(entry.year, entry.day)
-        if puzzle_input is None:
-            return ["no input yet (expected " + str(input_path(entry.year, entry.day)) + ")"] * len(parts), None, False
-        start = time.perf_counter()
-        answers = solve(puzzle_input)
-        elapsed = (time.perf_counter() - start) * 1000
-        outcomes = [FreeStar("free star") if entry.day == 25 and part == 2 else
-                    Wrapped("wrapped") if answers[part - 1] is UNSOLVED else str(answers[part - 1])
-                    for part in parts]
-        return outcomes, elapsed, False
+        expected = read_expected(entry.year, entry.day)
     except Exception as error:
-        if isinstance(error, NotImplementedError) and str(error).lower() == "not implemented":
-            return [Wrapped("wrapped")] * len(parts), None, False
-        return [f"error: {error}"] * len(parts), None, True
+        return [PartResult(f"error: {error}", failed=True)] * len(parts)
+    puzzle_input = read_input(entry.year, entry.day)
+    if puzzle_input is None:
+        return [
+            PartResult(f"no input yet (expected {input_path(entry.year, entry.day)})")
+        ] * len(parts)
+    return [
+        checked(
+            run_part(entry, module, part, puzzle_input), expected.get(f"part{part}")
+        )
+        for part in parts
+    ]
 
 
-def format_outcome(outcome, year, failed, elapsed):
+def run_part(entry, module, part, puzzle_input):
+    """Run and time one part's solver.
+
+    Args:
+        entry: Discovered day the part belongs to.
+        module: The day's imported solution module.
+        part: Part number, either 1 or 2.
+        puzzle_input: The day's puzzle input.
+
+    Returns:
+        The part's answer and time, or a wrapped, free-star or error outcome.
+    """
+    if entry.day == 25 and part == 2:
+        return PartResult(FreeStar("free star"), correct=True)
+    try:
+        solver = solver_for(module, part)
+        start = time.perf_counter()
+        answer = solver(puzzle_input)
+        return PartResult(str(answer), elapsed=(time.perf_counter() - start) * 1000)
+    except Exception as error:
+        if is_not_implemented(error):
+            return PartResult(Wrapped("wrapped"))
+        return PartResult(f"error: {error}", failed=True)
+
+
+def checked(result, expected):
+    """Compare an answer with the recorded one.
+
+    Args:
+        result: The part's result.
+        expected: The recorded answer, or None if none is recorded.
+
+    Returns:
+        The result marked correct or incorrect, or unchanged when there is no
+        answer to compare.
+    """
+    if expected is None or result.elapsed is None:
+        return result
+    return replace(result, correct=result.outcome == str(expected))
+
+
+def solver_for(module, part):
+    """Find a part's solver in a day's module.
+
+    Args:
+        module: The day's imported solution module.
+        part: Part number, either 1 or 2.
+
+    Returns:
+        The module's part1 or part2 function.
+
+    Raises:
+        ValueError: If the module does not export that function.
+    """
+    solver = getattr(module, f"part{part}", None)
+    if not callable(solver):
+        raise ValueError(f"the day does not export part{part}()")
+    return solver
+
+
+def format_outcome(result, year):
     """Present an answer, an unfinished part, or a runner problem.
 
     Args:
-        outcome: Answer or marked runner outcome to display.
+        result: The part's outcome, time, failure flag and correctness.
         year: Puzzle year, used to select the theme.
-        failed: Whether the day's run failed.
-        elapsed: Solver time in milliseconds, or None if the solver did not run.
 
     Returns:
-        The formatted outcome, with terminal colors when enabled.
+        The outcome padded to the answer column, with terminal colors when enabled.
     """
-    theme = theme_for(year)
-    if failed:
-        return color(f"🪨 {outcome}", "31")
-    if isinstance(outcome, FreeStar):
-        return "🎄 free star"
-    if isinstance(outcome, Wrapped):
-        return color(theme.unsolved, "33")
-    if elapsed is None:
-        return color(f"📜 {outcome}", "33")
-    return color(f"{theme.solved} {outcome}", "32")
+    text, code = outcome_text_and_color(result, theme_for(year))
+    return color(text.ljust(ANSWER_WIDTH), code)
+
+
+def outcome_text_and_color(result, theme):
+    """Choose an outcome's symbol, text and ANSI color code.
+
+    Args:
+        result: The part's outcome, time, failure flag and correctness.
+        theme: The year's theme.
+
+    Returns:
+        The plain outcome text and its color code.
+    """
+    if result.failed:
+        return f"🪨 {result.outcome}", "31"
+    if isinstance(result.outcome, FreeStar):
+        return "🎄 free star", "32"
+    if isinstance(result.outcome, Wrapped):
+        return theme.unsolved, "33"
+    if result.elapsed is None:
+        return f"📜 {result.outcome}", "33"
+    if result.correct is False:
+        return f"❌ {result.outcome}", "31"
+    return f"{theme.solved} {result.outcome}", "32"
+
+
+def format_milliseconds(elapsed):
+    """Right-align a time so times line up from row to row.
+
+    Args:
+        elapsed: Time in milliseconds, or None if nothing ran.
+
+    Returns:
+        Text such as "     1.23 ms", or blanks of the same width.
+    """
+    return f"{elapsed:9.2f} ms" if elapsed is not None else " " * 12
+
+
+def format_part(part, result, year):
+    """Label a part's outcome and append its time when it ran.
+
+    Args:
+        part: Part number, either 1 or 2.
+        result: The part's outcome, time, failure flag and correctness.
+        year: Puzzle year, used to select the theme.
+
+    Returns:
+        Text such as "Part 1: 🍇 42                   1.23 ms".
+    """
+    outcome = format_outcome(result, year)
+    return f"Part {part}: {outcome} {format_milliseconds(result.elapsed)}"
+
+
+def format_stars(parts, results):
+    """Show which of the day's two stars were earned.
+
+    Args:
+        parts: Part numbers that were run.
+        results: One PartResult per part, in the same order.
+
+    Returns:
+        Text such as "[★ ·]": a star for each answer matching the recorded one,
+        otherwise a dot.
+    """
+    earned = {part for part, result in zip(parts, results) if result.correct}
+    return (
+        "["
+        + " ".join(color("★", "33") if part in earned else "·" for part in (1, 2))
+        + "]"
+    )
+
+
+def format_total_time(results):
+    """Sum the times of the parts that ran.
+
+    Args:
+        results: The day's part results.
+
+    Returns:
+        Text such as "total      1.63 ms", or an empty string when no part ran.
+    """
+    times = [result.elapsed for result in results if result.elapsed is not None]
+    return f"total {format_milliseconds(sum(times))}" if times else ""
+
+
+def format_day(entry, parts, results):
+    """Build a day's output line from its part results.
+
+    Args:
+        entry: Discovered day that was run.
+        parts: Part numbers that were run, in display order.
+        results: One PartResult per part, in the same order.
+
+    Returns:
+        The day's stars and label, each part's outcome and time, and the total
+        time, split into columns.
+    """
+    columns = [
+        format_stars(parts, results),
+        f"Day {entry.day:02}",
+        *(
+            format_part(part, result, entry.year)
+            for part, result in zip(parts, results)
+        ),
+        format_total_time(results),
+    ]
+    return COLUMN_SEPARATOR.join(column for column in columns if column)
 
 
 def main(argv=None):
@@ -262,14 +445,11 @@ def main(argv=None):
             if entry.year != last_year:
                 print(color(f"\n── 🎄 {entry.year} {'─' * 30}", "36"))
                 last_year = entry.year
-            outcomes, elapsed, error = run_day(entry, parts)
-            failed |= error
-            columns = "  ".join(f"Part {part}: {format_outcome(outcome, entry.year, error, elapsed)}"
-                                for part, outcome in zip(parts, outcomes))
-            timing = f"  {elapsed:.2f} ms" if elapsed is not None else ""
-            print(f"{entry.year} Day {entry.day:02}: {columns}{timing}")
+            results = run_day(entry, parts)
+            failed |= any(result.failed for result in results)
+            print(format_day(entry, parts, results))
         return 1 if failed else 0
-    except (MenuCancelled, KeyboardInterrupt):
+    except MenuCancelled, KeyboardInterrupt:
         print("🛷 Back to the North Pole. Merry Christmas!")
         return 130
     except UsageError as error:

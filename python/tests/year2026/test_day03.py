@@ -2,8 +2,8 @@
 
 import unittest
 
-from advent_of_code.testing import answer, full_input_tests, pending
-from advent_of_code.year2026.day03.day03 import solve
+from advent_of_code.testing import full_input_tests, pending
+from advent_of_code.year2026.day03.day03 import part1, part2
 
 
 class ExampleTests(unittest.TestCase):
@@ -11,80 +11,80 @@ class ExampleTests(unittest.TestCase):
 
     @pending
     def test_part1_one_square_large(self):
-        self.assertEqual(answer(solve("#...#\n.....\n.....\n.....\n#...#"), 1), 1)
+        self.assertEqual(part1("#...#\n.....\n.....\n.....\n#...#"), 1)
 
     @pending
     def test_part1_one_square_offset(self):
-        self.assertEqual(answer(solve(".#..#\n.....\n.....\n.#..#"), 1), 1)
+        self.assertEqual(part1(".#..#\n.....\n.....\n.#..#"), 1)
 
     @pending
     def test_part1_one_square_small(self):
-        self.assertEqual(answer(solve(".....\n.....\n.....\n.##..\n.##..\n....."), 1), 1)
+        self.assertEqual(part1(".....\n.....\n.....\n.##..\n.##..\n....."), 1)
 
     @pending
     def test_part1_one_square_extra_trees(self):
-        self.assertEqual(answer(solve("#.###\n.##.#\n##.##\n.#.#.\n.##.#"), 1), 1)
+        self.assertEqual(part1("#.###\n.##.#\n##.##\n.#.#.\n.##.#"), 1)
 
     @pending
     def test_part1_two_nested_squares(self):
-        self.assertEqual(answer(solve("#..#\n.##.\n.##.\n#..#"), 1), 2)
+        self.assertEqual(part1("#..#\n.##.\n.##.\n#..#"), 2)
 
     @pending
     def test_part1_two_overlapping_squares(self):
-        self.assertEqual(answer(solve("#...#\n.....\n..#.#\n.....\n#.#.#"), 1), 2)
+        self.assertEqual(part1("#...#\n.....\n..#.#\n.....\n#.#.#"), 2)
 
     @pending
     def test_part1_two_offset_squares(self):
         puzzle_input = "#...#..\n.......\n..#...#\n.......\n#...#..\n.......\n..#...#"
-        self.assertEqual(answer(solve(puzzle_input), 1), 2)
+        self.assertEqual(part1(puzzle_input), 2)
 
     @pending
     def test_part1_two_small_squares(self):
-        self.assertEqual(answer(solve(".##..\n.##.#\n.....\n#.##.\n..##."), 1), 2)
+        self.assertEqual(part1(".##..\n.##.#\n.....\n#.##.\n..##."), 2)
 
     @pending
     def test_part1_five_squares(self):
-        self.assertEqual(answer(solve("#.#.#\n.....\n#.#.#\n.....\n#.#.#"), 1), 5)
+        self.assertEqual(part1("#.#.#\n.....\n#.#.#\n.....\n#.#.#"), 5)
 
     @pending
     def test_part1_thirty_squares(self):
-        self.assertEqual(answer(solve("#####\n#####\n#####\n#####\n#####"), 1), 30)
+        self.assertEqual(part1("#####\n#####\n#####\n#####\n#####"), 30)
 
     @pending
     def test_part2_one_square_aligned(self):
-        self.assertEqual(answer(solve("#...#\n.....\n.....\n.....\n#...#"), 2), 1)
+        self.assertEqual(part2("#...#\n.....\n.....\n.....\n#...#"), 1)
 
     @pending
     def test_part2_one_square_rotated(self):
-        self.assertEqual(answer(solve(".#...\n....#\n.....\n#....\n...#."), 2), 1)
+        self.assertEqual(part2(".#...\n....#\n.....\n#....\n...#."), 1)
 
     @pending
     def test_part2_one_square_diamond(self):
-        self.assertEqual(answer(solve("..#..\n.....\n#...#\n.....\n..#.."), 2), 1)
+        self.assertEqual(part2("..#..\n.....\n#...#\n.....\n..#.."), 1)
 
     @pending
     def test_part2_one_square_large_rotated(self):
         puzzle_input = "....#..\n.......\n#......\n.......\n......#\n.......\n..#...."
-        self.assertEqual(answer(solve(puzzle_input), 2), 1)
+        self.assertEqual(part2(puzzle_input), 1)
 
     @pending
     def test_part2_six_squares_aligned(self):
         puzzle_input = "#..#..#\n.......\n.......\n#..#..#\n.......\n.......\n#..#..#"
-        self.assertEqual(answer(solve(puzzle_input), 2), 6)
+        self.assertEqual(part2(puzzle_input), 6)
 
     @pending
     def test_part2_six_squares_rotated(self):
         puzzle_input = "..#....\n....#..\n.#....#\n...#...\n#....#.\n..#....\n....#.."
-        self.assertEqual(answer(solve(puzzle_input), 2), 6)
+        self.assertEqual(part2(puzzle_input), 6)
 
     @pending
     def test_part2_five_squares(self):
-        self.assertEqual(answer(solve("#.###\n.##.#\n##.##\n.#.#.\n.##.#"), 2), 5)
+        self.assertEqual(part2("#.###\n.##.#\n##.##\n.#.#.\n.##.#"), 5)
 
     @pending
     def test_part2_196_squares(self):
         puzzle_input = "#######\n#######\n#######\n#######\n#######\n#######\n#######"
-        self.assertEqual(answer(solve(puzzle_input), 2), 196)
+        self.assertEqual(part2(puzzle_input), 196)
 
 
-FullInputTests = full_input_tests(2026, 3, solve)
+FullInputTests = full_input_tests(2026, 3, part1, part2)
