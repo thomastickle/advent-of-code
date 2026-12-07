@@ -48,7 +48,8 @@ def part1(puzzle_input: str) -> int:
 
 
 def part2(puzzle_input: str) -> int:
-    raise NotImplementedError("not implemented")
+    new_input = puzzle_input.replace("\n", "")
+    return minimum_instructions(new_input)
 
 
 if __name__ == "__main__":

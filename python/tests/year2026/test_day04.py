@@ -6,6 +6,23 @@ from advent_of_code.testing import full_input_tests, pending
 from advent_of_code.year2026.day04.day04 import part1, part2
 
 
+PART2_EXAMPLE = """\
+rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r"""
+
+
 class ExampleTests(unittest.TestCase):
     """Check the published Day 4 examples."""
 
@@ -44,6 +61,11 @@ class ExampleTests(unittest.TestCase):
         """Check the total for all six example barcodes."""
         puzzle_input = "rgbrgbrgbr\n?rv\no??v???y\n??bg?v??\n??b?????\n???"
         self.assertEqual(part1(puzzle_input), 16)
+
+    @pending
+    def test_part2_document_as_one_barcode(self):
+        """Check the example document read as a single barcode."""
+        self.assertEqual(part2(PART2_EXAMPLE), 16)
 
 
 FullInputTests = full_input_tests(2026, 4, part1, part2)
