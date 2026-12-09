@@ -65,8 +65,30 @@ def part1(puzzle_input: str) -> int:
     return sum(reachable_numbers(buttons, 3))
 
 
+def on_display(button: Button, value: int) -> int:
+    """Limit a button to the four-digit screen: past it, the press does nothing."""
+    next_val = button(value)
+    if next_val > 9999:
+        return value
+    return next_val
+
+
+def all_reachable_numbers(buttons: list[Button]) -> set[int]:
+    reachable = {0}
+    latest = [0]
+    i = 0
+    while i < 50 and latest:
+        latest = {on_display(button, value) for value in latest for button in buttons}
+        # print(f"{i}: {latest}\n\n")
+        reachable |= latest
+        i += 1
+
+    return reachable
+
+
 def part2(puzzle_input: str) -> int:
-    raise NotImplementedError("not implemented")
+    buttons = [parse_button(button) for button in puzzle_input.split()]
+    return sum(all_reachable_numbers(buttons))
 
 
 if __name__ == "__main__":

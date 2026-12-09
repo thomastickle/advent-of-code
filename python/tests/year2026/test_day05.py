@@ -5,6 +5,8 @@ from functools import reduce
 
 from advent_of_code.testing import full_input_tests, pending
 from advent_of_code.year2026.day05 import (
+    all_reachable_numbers,
+    on_display,
     parse_button,
     part1,
     part2,
@@ -80,6 +82,24 @@ class ButtonTests(unittest.TestCase):
                 self.assertEqual(actual, expected)
 
 
+class DisplayLimitTests(unittest.TestCase):
+    """Check that the four-digit screen stops a button from overflowing it."""
+
+    @pending
+    def test_button_does_nothing_past_four_digits(self):
+        """Doubling 4096 fits on the screen; doubling 8192 would not."""
+        for value, expected in [(4096, 8192), (8192, 8192)]:
+            actual = on_display(parse_button("[*2]"), value)
+            with self.subTest(value=value):
+                self.assertEqual(actual, expected)
+
+    @pending
+    def test_single_button_stops_at_the_screen_limit(self):
+        """A lone [9] can only fill the screen with nines (derived, not on the page)."""
+        buttons = [parse_button("[9]")]
+        self.assertEqual(all_reachable_numbers(buttons), {0, 9, 99, 999, 9999})
+
+
 class ExampleTests(unittest.TestCase):
     """Check the published Day 5 examples."""
 
@@ -92,6 +112,11 @@ class ExampleTests(unittest.TestCase):
     def test_part1_sum_of_numbers_reachable_in_three_presses(self):
         """Check the sum of distinct numbers reachable with the example buttons."""
         self.assertEqual(part1(EXAMPLE_BUTTONS), 4268)
+
+    @pending
+    def test_part2_sum_of_every_reachable_number(self):
+        """Check the sum with any number of presses on the four-digit screen."""
+        self.assertEqual(part2(EXAMPLE_BUTTONS), 35332647)
 
 
 FullInputTests = full_input_tests(2026, 5, part1, part2)
