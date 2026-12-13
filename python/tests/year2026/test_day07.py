@@ -2,10 +2,10 @@
 
 import unittest
 
-from sympy import I, Symbol
-
 from advent_of_code.testing import full_input_tests
 from advent_of_code.year2026.day07 import (
+    Combination,
+    Point,
     construct_equation,
     construct_equations,
     part1,
@@ -28,22 +28,25 @@ class ExampleTests(unittest.TestCase):
     """Check the published Day 7 examples."""
 
     def test_absolute_location(self):
-        """A location given directly is its own complex point."""
-        a = Symbol("A")
+        """A location given directly: A - (10606, 13707) = 0."""
         equation = construct_equation("A is at 10606,13707")
-        self.assertEqual(equation, a - 10606 - 13707 * I)
+        self.assertEqual(equation, Combination({"A": 1}, Point(-10606, -13707)))
 
     def test_relative_location(self):
-        """A relative location adds both offsets to its origin."""
-        a, b = Symbol("A"), Symbol("B")
+        """A relative location: A + (17, -161) - B = 0."""
         equation = construct_equation("B is +17,-161 from A")
-        self.assertEqual(equation, a + 17 - 161 * I - b)
+        self.assertEqual(equation, Combination({"A": 1, "B": -1}, Point(17, -161)))
 
     def test_between_location(self):
-        """A midpoint is half the sum of the two locations."""
-        b, d, e = Symbol("B"), Symbol("D"), Symbol("E")
+        """A midpoint: E + B - 2D = 0."""
         equation = construct_equation("D is between E and B")
-        self.assertEqual(equation, e + b - 2 * d)
+        expected = Combination({"E": 1, "B": 1, "D": -2}, Point(0, 0))
+        self.assertEqual(equation, expected)
+
+    def test_location_tied_only_to_another_unknown(self):
+        """G and H only fix each other, so G has no single location."""
+        with self.assertRaises(ValueError):
+            part2(EXAMPLE_INPUT, solve_for="G")
 
     def test_unrecognized_instruction(self):
         """A line in no known form is rejected."""
