@@ -2,10 +2,11 @@
 
 import unittest
 
-from sympy import Symbol
+from sympy import I, Symbol
 
-from advent_of_code.testing import full_input_tests, pending
+from advent_of_code.testing import full_input_tests
 from advent_of_code.year2026.day07 import (
+    construct_equation,
     construct_equations,
     part1,
     part2,
@@ -26,16 +27,32 @@ D is between E and B
 class ExampleTests(unittest.TestCase):
     """Check the published Day 7 examples."""
 
-    def test_construct_equations_for_absolute_location(self):
-        """An absolute location alone leaves no unresolved equations."""
-        self.assertEqual(construct_equations("A is at 10606,13707"), ([], []))
+    def test_absolute_location(self):
+        """A location given directly is its own complex point."""
+        a = Symbol("A")
+        equation = construct_equation("A is at 10606,13707")
+        self.assertEqual(equation, a - 10606 - 13707 * I)
 
-    def test_construct_equations_from_example(self):
-        """Check all relative and midpoint equations after substituting known locations."""
-        b, c, d, g, h, shovel = (Symbol(name) for name in ("B", "C", "D", "G", "H", "SHOVEL"))
-        expected_x = [10623 - b, d - 91 - c, h - g, 9960 + c - 2 * shovel, 10379 + b - 2 * d]
-        expected_y = [13546 - b, d + 60 - c, h - g, 13817 + c - 2 * shovel, 13888 + b - 2 * d]
-        self.assertEqual(construct_equations(EXAMPLE_INPUT), (expected_x, expected_y))
+    def test_relative_location(self):
+        """A relative location adds both offsets to its origin."""
+        a, b = Symbol("A"), Symbol("B")
+        equation = construct_equation("B is +17,-161 from A")
+        self.assertEqual(equation, a + 17 - 161 * I - b)
+
+    def test_between_location(self):
+        """A midpoint is half the sum of the two locations."""
+        b, d, e = Symbol("B"), Symbol("D"), Symbol("E")
+        equation = construct_equation("D is between E and B")
+        self.assertEqual(equation, e + b - 2 * d)
+
+    def test_unrecognized_instruction(self):
+        """A line in no known form is rejected."""
+        with self.assertRaises(ValueError):
+            construct_equation("A is near B")
+
+    def test_one_equation_per_instruction(self):
+        """The example's eight lines give eight equations."""
+        self.assertEqual(len(construct_equations(EXAMPLE_INPUT)), 8)
 
     def test_part1_shovel_coordinates(self):
         """Check the shovel's coordinates in the example."""
@@ -50,5 +67,6 @@ class ExampleTests(unittest.TestCase):
     def test_part2_can_find_shovel_in_published_example(self):
         """Check the configurable target against the unmodified example."""
         self.assertEqual(part2(EXAMPLE_INPUT, solve_for="SHOVEL"), "10185,13797")
+
 
 FullInputTests = full_input_tests(2026, 7, part1, part2)
