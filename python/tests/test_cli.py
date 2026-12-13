@@ -127,6 +127,22 @@ class CliTests(unittest.TestCase):
             ],
         )
 
+    def test_durations_use_readable_units(self):
+        """Show longer durations in seconds, minutes, or hours."""
+        examples = [
+            (1.25, "1.25 ms"),
+            (1000, "1.00 s"),
+            (302369.63, "5m 02.37s"),
+            (3723450, "1h 02m 03.45s"),
+            (59999.9, "1m 00.00s"),
+        ]
+        for elapsed, expected in examples:
+            with self.subTest(elapsed=elapsed):
+                formatted = cli.format_milliseconds(elapsed)
+                self.assertEqual(formatted.strip(), expected)
+                self.assertEqual(len(formatted), 15)
+        self.assertEqual(cli.format_milliseconds(None), " " * 15)
+
     @patch.dict("os.environ", {"NO_COLOR": "1"})
     def test_day_columns_line_up_between_rows(self):
         short = cli.format_day(
@@ -135,7 +151,7 @@ class CliTests(unittest.TestCase):
         long = cli.format_day(
             self.day,
             [1, 2],
-            [cli.PartResult("123456", 100.0), cli.PartResult(cli.Wrapped("wrapped"))],
+            [cli.PartResult("123456", 302369.63), cli.PartResult(cli.Wrapped("wrapped"))],
         )
         self.assertEqual(
             [index for index, character in enumerate(short) if character == "│"],

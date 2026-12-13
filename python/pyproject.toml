@@ -7,7 +7,9 @@ authors = [
     { name = "Thomas William Tickle", email = "ttickle@gmail.com" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "sympy>=1.14.0",
+]
 
 [project.scripts]
 advent-of-code = "advent_of_code.cli:main"

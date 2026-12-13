@@ -338,15 +338,29 @@ def outcome_text_and_color(result, theme):
 
 
 def format_milliseconds(elapsed):
-    """Right-align a time so times line up from row to row.
+    """Format a duration in suitable units and align it with other times.
 
     Args:
         elapsed: Time in milliseconds, or None if nothing ran.
 
     Returns:
-        Text such as "     1.23 ms", or blanks of the same width.
+        A right-aligned duration, or blanks of the same width when no time exists.
     """
-    return f"{elapsed:9.2f} ms" if elapsed is not None else " " * 12
+    if elapsed is None:
+        return " " * 15
+    if round(elapsed, 2) < 1000:
+        return f"{elapsed:.2f} ms".rjust(15)
+
+    total_seconds, centiseconds = divmod(round(elapsed / 10), 100)
+    total_minutes, seconds = divmod(total_seconds, 60)
+    hours, minutes = divmod(total_minutes, 60)
+    if hours:
+        duration = f"{hours}h {minutes:02}m {seconds:02}.{centiseconds:02}s"
+    elif minutes:
+        duration = f"{minutes}m {seconds:02}.{centiseconds:02}s"
+    else:
+        duration = f"{seconds}.{centiseconds:02} s"
+    return duration.rjust(15)
 
 
 def format_part(part, result, year):
@@ -390,7 +404,7 @@ def format_total_time(results):
         results: The day's part results.
 
     Returns:
-        Text such as "total      1.63 ms", or an empty string when no part ran.
+        A total duration, or an empty string when no part ran.
     """
     times = [result.elapsed for result in results if result.elapsed is not None]
     return f"total {format_milliseconds(sum(times))}" if times else ""
