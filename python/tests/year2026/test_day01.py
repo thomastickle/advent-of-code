@@ -35,12 +35,12 @@ class ExampleTests(unittest.TestCase):
     @pending
     def test_part1(self):
         """Check the product of the most common IDs in the example."""
-        self.assertEqual(part1(EXAMPLE_INPUT), 186276)
+        self.assertEqual(186276, part1(EXAMPLE_INPUT))
 
     @pending
     def test_part2(self):
         """Check the product of the least common IDs in the example."""
-        self.assertEqual(part2(EXAMPLE_INPUT), 193050)
+        self.assertEqual(193050, part2(EXAMPLE_INPUT))
 
 
 FullInputTests = full_input_tests(2026, 1, part1, part2)

@@ -69,7 +69,7 @@ def full_input_tests(year, day, part1, part2):
             key = f"part{part}"
             if key not in self.expected:
                 self.skipTest("expected answer not recorded yet")
-            self.assertEqual(solvers[part](self.puzzle_input), self.expected[key])
+            self.assertEqual(self.expected[key], solvers[part](self.puzzle_input))
 
         def test_part1(self):
             """Check the recorded answer for part 1."""

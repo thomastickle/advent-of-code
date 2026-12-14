@@ -14,21 +14,21 @@ class InputTests(unittest.TestCase):
     def test_paths_respect_environment(self):
         with patch.dict("os.environ", {"AOC_INPUTS_DIR": "fake-inputs"}):
             self.assertEqual(
-                input_path(2026, 1), Path("fake-inputs") / "2026" / "day01.txt"
+                Path("fake-inputs") / "2026" / "day01.txt", input_path(2026, 1)
             )
             self.assertEqual(
-                expected_path(2026, 1),
                 Path("fake-inputs") / "2026" / "day01.expected.json",
+                expected_path(2026, 1),
             )
 
     def test_missing_files_and_trimmed_input(self):
         with patch.object(Path, "read_text", side_effect=FileNotFoundError):
             self.assertIsNone(read_input(2026, 1))
-            self.assertEqual(read_expected(2026, 1), {})
+            self.assertEqual({}, read_expected(2026, 1))
         with patch.object(Path, "read_text", return_value="data\n"):
-            self.assertEqual(read_input(2026, 1), "data")
+            self.assertEqual("data", read_input(2026, 1))
         with patch.object(Path, "read_text", return_value='{"part1": 0}'):
-            self.assertEqual(read_expected(2026, 1), {"part1": 0})
+            self.assertEqual({"part1": 0}, read_expected(2026, 1))
         with patch.object(Path, "read_text", return_value="invalid"):
             with self.assertRaises(json.JSONDecodeError):
                 read_expected(2026, 1)
@@ -52,7 +52,7 @@ class AnswerTests(unittest.TestCase):
         with patch("advent_of_code.answers.read_input", return_value="data"):
             with redirect_stdout(io.StringIO()) as output:
                 print_answers(2026, 1, lambda _: 0, unfinished)
-            self.assertEqual(output.getvalue(), "part 1: 0\npart 2: unsolved\n")
+            self.assertEqual("part 1: 0\npart 2: unsolved\n", output.getvalue())
 
     def test_full_input_tests_run_each_part(self):
         calls = []
@@ -72,8 +72,8 @@ class AnswerTests(unittest.TestCase):
         ):
             result = unittest.TestResult()
             unittest.defaultTestLoader.loadTestsFromTestCase(case).run(result)
-        self.assertEqual(calls, ["data"])
-        self.assertEqual(len(result.skipped), 1)
+        self.assertEqual(["data"], calls)
+        self.assertEqual(1, len(result.skipped))
         self.assertTrue(result.wasSuccessful())
 
     def test_missing_input_skips_both_parts(self):
@@ -87,7 +87,7 @@ class AnswerTests(unittest.TestCase):
         ):
             result = unittest.TestResult()
             unittest.defaultTestLoader.loadTestsFromTestCase(case).run(result)
-        self.assertEqual(len(result.skipped), 2)
+        self.assertEqual(2, len(result.skipped))
 
 
 if __name__ == "__main__":

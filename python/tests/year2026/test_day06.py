@@ -40,26 +40,26 @@ class ExampleTests(unittest.TestCase):
 
     def test_construct_graph(self):
         """Check the example's connections in both directions."""
-        self.assertEqual(construct_graph(EXAMPLE_INPUT), self.EXPECTED)
+        self.assertEqual(self.EXPECTED, construct_graph(EXAMPLE_INPUT))
 
     def test_find_corners(self):
         """Check the corner IDs in the example grid, regardless of order."""
-        self.assertCountEqual(find_corners(construct_graph(EXAMPLE_INPUT)), [2, 3, 4, 7])
+        self.assertCountEqual([2, 3, 4, 7], find_corners(construct_graph(EXAMPLE_INPUT)))
 
     def test_find_distance_from_corner(self):
         """Check shortest distances from a corner of the example grid."""
         # Distances are derived from the grid shown in the example.
         expected = {4: 0, 1: 1, 9: 1, 2: 2, 3: 2, 6: 2, 5: 3, 8: 3, 7: 4}
-        self.assertEqual(find_distance_from_corner(construct_graph(EXAMPLE_INPUT), 4), expected)
+        self.assertEqual(expected, find_distance_from_corner(construct_graph(EXAMPLE_INPUT), 4))
 
     def test_part1_middle_light(self):
         """Check the ID of the middle light in the example grid."""
-        self.assertEqual(part1(EXAMPLE_INPUT), 6)
+        self.assertEqual(6, part1(EXAMPLE_INPUT))
 
     def test_part2_oriented_coordinates(self):
         """Check the example's target coordinates after orienting the grid."""
         reference_positions = {1: (11, 20), 2: (10, 22), 3: (12, 20)}
-        self.assertEqual(find_light_coordinates(construct_graph(EXAMPLE_INPUT), reference_positions, 7), "12,22")
+        self.assertEqual("12,22", find_light_coordinates(construct_graph(EXAMPLE_INPUT), reference_positions, 7))
 
     def test_part2_ambiguous_reference(self):
         """Reject an orientation when the known references do not locate the target."""

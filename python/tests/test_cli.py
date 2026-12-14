@@ -34,19 +34,19 @@ class CliTests(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.touch()
             self.assertEqual(
-                [(entry.year, entry.day) for entry in cli.discover(root)],
                 [(2015, 1), (2020, 2)],
+                [(entry.year, entry.day) for entry in cli.discover(root)],
             )
 
     def test_arguments_and_validation(self):
-        self.assertEqual(cli.parse_selection(["2015", "1", "2"]), (2015, 1, 2))
+        self.assertEqual((2015, 1, 2), cli.parse_selection(["2015", "1", "2"]))
         self.assertEqual(
-            cli.parse_selection(["--year=2020", "--day", "all"]), (2020, "all", None)
+            (2020, "all", None), cli.parse_selection(["--year=2020", "--day", "all"])
         )
         self.assertEqual(
-            cli.parse_selection(["2015", "1", "--year=2020"]), (2020, 1, None)
+            (2020, 1, None), cli.parse_selection(["2015", "1", "--year=2020"])
         )
-        self.assertEqual(cli.parse_selection(["2015", "--day=2", "1"]), (2015, 2, None))
+        self.assertEqual((2015, 2, None), cli.parse_selection(["2015", "--day=2", "1"]))
         for args in (
             ["2014"],
             ["2015", "26"],
@@ -58,12 +58,12 @@ class CliTests(unittest.TestCase):
 
     def test_selection_all_and_interactive(self):
         entries = [self.day, cli.Day(2020, 2, Path("day02.py"))]
-        self.assertEqual(cli.choose(entries, ("all", None, None)), (entries, [1, 2]))
+        self.assertEqual((entries, [1, 2]), cli.choose(entries, ("all", None, None)))
         with (
             patch("builtins.input", side_effect=["2015", "1", "2"]),
             contextlib.redirect_stdout(io.StringIO()),
         ):
-            self.assertEqual(cli.choose(entries, (None, None, None)), ([self.day], [2]))
+            self.assertEqual(([self.day], [2]), cli.choose(entries, (None, None, None)))
         with self.assertRaises(cli.UsageError):
             cli.choose(entries, (2015, 2, 1))
 
@@ -73,7 +73,7 @@ class CliTests(unittest.TestCase):
             patch.object(menu, "read_key", side_effect=["down", "\r"]),
             contextlib.redirect_stdout(io.StringIO()),
         ):
-            self.assertEqual(menu.select_choice("Part", ["all", 1, 2]), 1)
+            self.assertEqual(1, menu.select_choice("Part", ["all", 1, 2]))
         with (
             patch.object(menu, "keyboard", return_value=contextlib.nullcontext()),
             patch.object(menu, "read_key", return_value="q"),
@@ -117,14 +117,14 @@ class CliTests(unittest.TestCase):
         columns = cli.format_day(
             cli.Day(2026, 1, Path("day01.py")), [1, 2], results
         ).split(" │ ")
-        self.assertEqual(columns[:2], ["[★ ·]", "Day 01"])
+        self.assertEqual(["[★ ·]", "Day 01"], columns[:2])
         self.assertEqual(
-            [column.split() for column in columns[2:]],
             [
                 ["Part", "1:", "🍇", "42", "1.25", "ms"],
                 ["Part", "2:", "🍇", "7", "0.50", "ms"],
                 ["total", "1.75", "ms"],
             ],
+            [column.split() for column in columns[2:]],
         )
 
     def test_durations_use_readable_units(self):
@@ -139,9 +139,9 @@ class CliTests(unittest.TestCase):
         for elapsed, expected in examples:
             with self.subTest(elapsed=elapsed):
                 formatted = cli.format_milliseconds(elapsed)
-                self.assertEqual(formatted.strip(), expected)
-                self.assertEqual(len(formatted), 15)
-        self.assertEqual(cli.format_milliseconds(None), " " * 15)
+                self.assertEqual(expected, formatted.strip())
+                self.assertEqual(15, len(formatted))
+        self.assertEqual(" " * 15, cli.format_milliseconds(None))
 
     @patch.dict("os.environ", {"NO_COLOR": "1"})
     def test_day_columns_line_up_between_rows(self):
@@ -154,8 +154,8 @@ class CliTests(unittest.TestCase):
             [cli.PartResult("123456", 302369.63), cli.PartResult(cli.Wrapped("wrapped"))],
         )
         self.assertEqual(
-            [index for index, character in enumerate(short) if character == "│"],
             [index for index, character in enumerate(long) if character == "│"],
+            [index for index, character in enumerate(short) if character == "│"],
         )
 
     def test_answers_are_checked_against_recorded_answers(self):
@@ -168,16 +168,16 @@ class CliTests(unittest.TestCase):
             patch.object(cli, "read_expected", return_value={"part1": 42, "part2": 7}),
         ):
             self.assertEqual(
-                [result.correct for result in cli.run_day(self.day, [1, 2])],
                 [True, False],
+                [result.correct for result in cli.run_day(self.day, [1, 2])],
             )
         with (
             patch.object(cli, "load_day", return_value=module),
             patch.object(cli, "read_input", return_value="fake"),
         ):
             self.assertEqual(
-                [result.correct for result in cli.run_day(self.day, [1, 2])],
                 [None, None],
+                [result.correct for result in cli.run_day(self.day, [1, 2])],
             )
 
     def test_each_part_runs_separately_with_its_own_timing(self):
@@ -190,7 +190,7 @@ class CliTests(unittest.TestCase):
             patch.object(cli, "read_input", return_value="fake"),
         ):
             results = cli.run_day(self.day, [1, 2])
-        self.assertEqual([result.outcome for result in results], ["42", "wrapped"])
+        self.assertEqual(["42", "wrapped"], [result.outcome for result in results])
         self.assertIsNotNone(results[0].elapsed)
         self.assertIsNone(results[1].elapsed)
         self.assertFalse(any(result.failed for result in results))
@@ -207,7 +207,7 @@ class CliTests(unittest.TestCase):
             patch.object(cli, "read_input", return_value="fake"),
         ):
             results = cli.run_day(self.day, [2])
-        self.assertEqual([result.outcome for result in results], ["2"])
+        self.assertEqual(["2"], [result.outcome for result in results])
         part1.assert_not_called()
 
     def test_one_part_failing_does_not_hide_the_other(self):
@@ -219,8 +219,8 @@ class CliTests(unittest.TestCase):
             patch.object(cli, "read_input", return_value="fake"),
         ):
             first, second = cli.run_day(self.day, [1, 2])
-        self.assertEqual((first.outcome, first.failed), ("error: bad", True))
-        self.assertEqual((second.outcome, second.failed), ("7", False))
+        self.assertEqual(("error: bad", True), (first.outcome, first.failed))
+        self.assertEqual(("7", False), (second.outcome, second.failed))
 
     def test_day_25_part_2_is_a_free_star_without_a_solver(self):
         with (
@@ -232,7 +232,7 @@ class CliTests(unittest.TestCase):
             patch.object(cli, "read_input", return_value="fake"),
         ):
             results = cli.run_day(cli.Day(2015, 25, Path("day25.py")), [1, 2])
-        self.assertEqual([result.outcome for result in results], ["1", "free star"])
+        self.assertEqual(["1", "free star"], [result.outcome for result in results])
         self.assertIsInstance(results[1].outcome, cli.FreeStar)
 
     def test_missing_part_function_is_an_error(self):
@@ -264,7 +264,7 @@ class CliTests(unittest.TestCase):
                     patch.object(cli, "read_input", return_value="fake"),
                 ):
                     result = cli.run_day(cli.discover(root)[0], [1, 2])
-                self.assertEqual([part.outcome for part in result], ["4", "2"])
+                self.assertEqual(["4", "2"], [part.outcome for part in result])
                 self.assertFalse(any(part.failed for part in result))
             finally:
                 for name in (
@@ -287,7 +287,7 @@ class CliTests(unittest.TestCase):
         part1.assert_not_called()
         with patch.object(cli, "load_day", side_effect=ValueError("broken")):
             result = cli.run_day(self.day, [1])[0]
-        self.assertEqual((result.outcome, result.failed), ("error: broken", True))
+        self.assertEqual(("error: broken", True), (result.outcome, result.failed))
         unfinished = Mock(side_effect=NotImplementedError("not implemented"))
         with (
             patch.object(
@@ -298,8 +298,8 @@ class CliTests(unittest.TestCase):
             patch.object(cli, "read_input", return_value="fake"),
         ):
             self.assertEqual(
-                [result.outcome for result in cli.run_day(self.day, [1, 2])],
                 ["wrapped", "wrapped"],
+                [result.outcome for result in cli.run_day(self.day, [1, 2])],
             )
         with (
             patch.object(
@@ -331,7 +331,7 @@ class CliTests(unittest.TestCase):
             ),
             contextlib.redirect_stdout(io.StringIO()) as output,
         ):
-            self.assertEqual(cli.main(["2015", "all", "1"]), 1)
+            self.assertEqual(1, cli.main(["2015", "all", "1"]))
         self.assertIn("error: bad", output.getvalue())
         self.assertIn("42", output.getvalue())
         self.assertIn("ms", output.getvalue())
