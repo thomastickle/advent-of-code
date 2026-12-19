@@ -13,3 +13,6 @@ node_modules/
 .vscode/
 *.log
 .DS_Store
+
+# Advent of Code Inputs
+inputs/
