@@ -30,8 +30,9 @@ Language-specific rules live in that folder's own `AGENTS.md`; this file holds w
 
 - Real inputs live in `inputs/<year>/dayNN.txt` at the repo root. The folder is git-ignored. Never commit inputs, and
   do not copy puzzle text into the repo (the Advent of Code FAQ asks people not to redistribute it).
-- **Never write, overwrite or delete anything in `inputs/`.** To test the runner or the tests, point `AOC_INPUTS_DIR` at
-  a scratch directory and put fake data there.
+- **Only the input downloaders may create missing puzzle input files in `inputs/` when explicitly invoked by the user.**
+  Never overwrite or delete existing files. To test the downloaders, runners or tests, point `AOC_INPUTS_DIR` at a
+  scratch directory and use fake data.
 - The user's recorded answers live beside the inputs in `inputs/<year>/dayNN.expected.json`, for example
   `{"part1": 1, "part2": 2}`. They are git-ignored for the same reason.
 
