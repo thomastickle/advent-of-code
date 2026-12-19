@@ -1,4 +1,20 @@
 #!/bin/sh
+#
+# Download personal Advent of Code inputs for released puzzles (requires curl).
+#
+# Usage:
+#   ./bin/download-inputs.sh                  Choose a year interactively
+#   ./bin/download-inputs.sh --year 2026      Download a whole year
+#   ./bin/download-inputs.sh --year 2026 --day 5
+#   ./bin/download-inputs.sh --help
+#
+# Authentication: paste the Advent of Code session cookie when prompted,
+# or set AOC_SESSION. Both the raw value and session=value are accepted.
+# Output: inputs/YYYY/dayNN.txt, relative to the repository. Existing files
+# are skipped. AOC_INPUTS_DIR can override the output directory.
+#
+# See docs/download-inputs.md for setup and authentication instructions.
+
 set -eu
 
 usage() {
@@ -10,6 +26,7 @@ fail() {
     exit 1
 }
 
+# Command-line arguments and interactive year selection.
 year=
 day=
 while [ "$#" -gt 0 ]; do
@@ -39,8 +56,10 @@ if [ -n "$day" ]; then
     day=${day#0}
 fi
 
+# Resolve the repository-relative output directory from the script location.
 script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 inputs_dir=${AOC_INPUTS_DIR:-"$script_dir/../inputs"}
+# Test fixtures may use a local HTTP server. Restrict the cookie to these hosts.
 base_url=${AOC_TEST_BASE_URL:-https://adventofcode.com}
 case "$base_url" in
     https://adventofcode.com|http://127.0.0.1:[0-9]*) ;;
@@ -53,6 +72,7 @@ esac
 temp_dir=$(mktemp -d)
 terminal_settings=
 pending_dir=
+# Restore a hidden terminal prompt and remove partial downloads on exit.
 cleanup() {
     if [ -n "$terminal_settings" ]; then stty "$terminal_settings" </dev/tty; fi
     if [ -n "$pending_dir" ]; then rm -rf -- "$pending_dir"; fi
@@ -62,6 +82,7 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM HUP
 
+# Read the session securely, accepting either supported cookie format.
 session=${AOC_SESSION:-}
 if [ -z "$session" ]; then
     terminal_settings=$(stty -g </dev/tty) || fail "Set AOC_SESSION in a non-interactive shell."
@@ -75,9 +96,12 @@ fi
 session=${session#session=}
 case "$session" in ''|*[!a-zA-Z0-9._~%+=/-]*) fail "Invalid session cookie. Paste the value or session=value." ;; esac
 
+# Fetch a URL into the supplied file. Return failure for HTTP or transport
+# errors and expose the response status and content type through metadata.
 request() {
     url=$1
     output=$2
+    # Pass the cookie over standard input so it is absent from curl arguments.
     metadata=$(printf 'cookie = "session=%s"\n' "$session" |
         curl -q --config - --silent --show-error --max-time 30 \
             --user-agent 'advent-of-code-input-downloader/1.0 (+https://github.com/thomastickle/advent-of-code)' \
@@ -97,6 +121,8 @@ request() {
     return 1
 }
 
+# Read the calendar to discover released days and validate an optional day.
+# Set days to the sorted list of days to download.
 discover_days() {
     request "$base_url/$year" "$temp_dir/calendar" || fail "Could not retrieve calendar."
     days=$(grep -o "href=\"/$year/day/[0-9][0-9]*\"" "$temp_dir/calendar" |
@@ -110,6 +136,7 @@ discover_days() {
 
 discover_days
 
+# Download sequentially, skipping any input which already exists.
 downloaded=0
 skipped=0
 failed=0
@@ -121,6 +148,7 @@ for puzzle_day in $days; do
         skipped=$((skipped + 1))
         continue
     fi
+    # Leave time between requests to limit load on Advent of Code.
     sleep 2
     if ! request "$base_url/$year/day/$puzzle_day/input" "$temp_dir/input" ||
         ! [ -s "$temp_dir/input" ] || ! case "$metadata" in '200 text/plain'*) true ;; *) false ;; esac; then
@@ -128,6 +156,8 @@ for puzzle_day in $days; do
         failed=$((failed + 1))
         break
     fi
+    # Stage the validated input on the destination filesystem. A hard link
+    # publishes it without replacing a file created by another run.
     mkdir -p -- "$inputs_dir/$year"
     pending_dir=$(mktemp -d "$inputs_dir/$year/.day-input.XXXXXXXX")
     pending_file="$pending_dir/$filename"

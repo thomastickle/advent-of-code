@@ -1,3 +1,36 @@
+<#
+.SYNOPSIS
+    Downloads personal Advent of Code puzzle inputs.
+
+.DESCRIPTION
+    Discovers released days and saves missing inputs as inputs/YYYY/dayNN.txt
+    relative to the repository. Existing files are skipped.
+
+    Paste the Advent of Code session cookie when prompted or set AOC_SESSION.
+    Both the raw cookie value and session=value are accepted.
+
+    Set AOC_INPUTS_DIR to override the default output directory.
+    See docs/download-inputs.md for setup and authentication instructions.
+
+.PARAMETER Year
+    Four-digit event year. If omitted, choose from an interactive menu.
+
+.PARAMETER Day
+    Optional released puzzle day from 1 to 25. The default is all released days.
+
+.EXAMPLE
+    .\bin\download-inputs.ps1
+    Choose the event year interactively.
+
+.EXAMPLE
+    .\bin\download-inputs.ps1 -Year 2026
+    Download all released inputs for 2026.
+
+.EXAMPLE
+    .\bin\download-inputs.ps1 -Year 2026 -Day 5
+    Download only the input for day 5.
+#>
+
 #Requires -Version 5.1
 [CmdletBinding()]
 param(
@@ -9,6 +42,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+# Return a valid event year from the command line or interactive menu.
 function Get-Year {
     $currentYear = (Get-Date).Year
     if (-not $Year) {
@@ -27,6 +61,7 @@ function Get-Year {
     return $selectedYear
 }
 
+# Return a normalized session cookie from the environment or hidden prompt.
 function Get-SessionCookie {
     $session = $env:AOC_SESSION
     if (-not $session) {
@@ -46,6 +81,8 @@ function Get-SessionCookie {
     return $session
 }
 
+# Return an HTTP 200 response for the URL. The caller owns its disposal.
+# Throw on transport failures or any other HTTP response.
 function Get-AocResponse {
     param([string]$Url)
     $response = $client.GetAsync($Url).GetAwaiter().GetResult()
@@ -64,6 +101,7 @@ function Get-AocResponse {
     return $response
 }
 
+# Return sorted released days from the calendar, or the requested day if available.
 function Get-ReleasedDays {
     $response = Get-AocResponse "$baseUrl/$selectedYear"
     try {
@@ -85,6 +123,8 @@ function Get-ReleasedDays {
     return $releasedDays
 }
 
+# Save a validated response at Destination, preserving its original bytes.
+# Return false when another file already occupies Destination.
 function Save-PuzzleInput {
     param([int]$PuzzleDay, [string]$Destination)
     $response = Get-AocResponse "$baseUrl/$selectedYear/day/$PuzzleDay/input"
@@ -99,6 +139,7 @@ function Save-PuzzleInput {
     } finally {
         $response.Dispose()
     }
+    # Publish the complete temporary file with a move that cannot replace an existing input.
     [void][IO.Directory]::CreateDirectory($yearDirectory)
     $temporaryFile = Join-Path $yearDirectory ([IO.Path]::GetRandomFileName())
     $stream = [IO.File]::Open($temporaryFile, [IO.FileMode]::CreateNew)
@@ -122,8 +163,10 @@ function Save-PuzzleInput {
     }
 }
 
+# Resolve the event, server, output directory and session.
 $selectedYear = Get-Year
 $baseUrl = 'https://adventofcode.com'
+# Restrict mock server overrides to the local machine to protect the session cookie.
 if ($env:AOC_TEST_BASE_URL) {
     if ($env:AOC_TEST_BASE_URL -notmatch '^http://127\.0\.0\.1:[0-9]+$') {
         throw 'Invalid test server.'
@@ -139,8 +182,10 @@ $yearDirectory = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFr
 )
 $session = Get-SessionCookie
 
+# Use the HTTP client available in both Windows PowerShell 5.1 and PowerShell 7.
 Add-Type -AssemblyName System.Net.Http
 $handler = New-Object System.Net.Http.HttpClientHandler
+# Prevent automatic redirects from forwarding the session cookie to another host.
 $handler.AllowAutoRedirect = $false
 $handler.UseCookies = $false
 $client = New-Object System.Net.Http.HttpClient($handler)
@@ -148,6 +193,7 @@ $client.Timeout = [TimeSpan]::FromSeconds(30)
 $client.DefaultRequestHeaders.Add('Cookie', "session=$session")
 $client.DefaultRequestHeaders.Add('User-Agent', 'advent-of-code-input-downloader/1.0 (+https://github.com/thomastickle/advent-of-code)')
 
+# Download sequentially and report the result of each attempted day.
 $downloaded = 0
 $skipped = 0
 $failed = 0
@@ -161,6 +207,7 @@ try {
             $skipped++
             continue
         }
+        # Leave time between requests to limit load on Advent of Code.
         Start-Sleep -Seconds 2
         try {
             if (Save-PuzzleInput $puzzleDay $destination) {
