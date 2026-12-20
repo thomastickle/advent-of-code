@@ -83,21 +83,23 @@ class CliTests(unittest.TestCase):
         self.assertIn("\x1b[?25h", output.getvalue())
 
     @patch.dict("os.environ", {"NO_COLOR": "1"})
-    def test_year_theme_and_outcomes(self):
+    def test_year_theme_and_outcomes(self) -> None:
         """Check plain outcome text independently of terminal color settings."""
         self.assertEqual(
-            "🍇 42", cli.format_outcome(cli.PartResult("42", 1), 2026).rstrip()
+            "🍇 42",
+            cli.format_outcome(cli.PartResult("42", 1, correct=True), 2026).rstrip()
         )
         self.assertEqual(
             "🍬",
             cli.format_outcome(cli.PartResult(cli.Wrapped("wrapped")), 2026).rstrip(),
         )
         self.assertEqual(
-            "⭐ 42", cli.format_outcome(cli.PartResult("42", 1), 2015).rstrip()
+            "⭐ 42",
+            cli.format_outcome(cli.PartResult("42", 1, correct=True), 2015).rstrip()
         )
         self.assertEqual(
             "🍇 wrapped",
-            cli.format_outcome(cli.PartResult("wrapped", 1), 2026).rstrip(),
+            cli.format_outcome(cli.PartResult("wrapped", 1, correct=True), 2026).rstrip(),
         )
         self.assertEqual(
             "❌ 41",
@@ -112,7 +114,7 @@ class CliTests(unittest.TestCase):
         )
 
     @patch.dict("os.environ", {"NO_COLOR": "1"})
-    def test_day_line_shows_stars_and_times_in_columns(self):
+    def test_day_line_shows_stars_and_times_in_columns(self) -> None:
         results = [cli.PartResult("42", 1.25, correct=True), cli.PartResult("7", 0.5)]
         columns = cli.format_day(
             cli.Day(2026, 1, Path("day01.py")), [1, 2], results
@@ -121,7 +123,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual(
             [
                 ["Part", "1:", "🍇", "42", "1.25", "ms"],
-                ["Part", "2:", "🍇", "7", "0.50", "ms"],
+                ["Part", "2:", "📜", "7", "0.50", "ms"],
                 ["total", "1.75", "ms"],
             ],
             [column.split() for column in columns[2:]],

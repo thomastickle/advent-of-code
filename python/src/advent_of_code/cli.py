@@ -9,7 +9,7 @@ from pathlib import Path
 from advent_of_code.answers import is_not_implemented
 from advent_of_code.input import input_path, read_expected, read_input
 from advent_of_code.menu import select_choice
-from advent_of_code.theme import banner, color, theme_for
+from advent_of_code.theme import YearTheme, banner, color, theme_for
 
 
 @dataclass(frozen=True)
@@ -314,7 +314,7 @@ def format_outcome(result, year):
     return color(text.ljust(ANSWER_WIDTH), code)
 
 
-def outcome_text_and_color(result, theme):
+def outcome_text_and_color(result: PartResult, theme: YearTheme) -> tuple[str, str]:
     """Choose an outcome's symbol, text and ANSI color code.
 
     Args:
@@ -330,7 +330,7 @@ def outcome_text_and_color(result, theme):
         return "🎄 free star", "32"
     if isinstance(result.outcome, Wrapped):
         return theme.unsolved, "33"
-    if result.elapsed is None:
+    if result.elapsed is None or result.correct is None:
         return f"📜 {result.outcome}", "33"
     if result.correct is False:
         return f"❌ {result.outcome}", "31"
