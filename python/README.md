@@ -9,7 +9,9 @@ uv run advent-of-code 2026 1 1          # run a specific part
 uv run advent-of-code --year=2026 --day=all
 uv run advent-of-code --year=all        # run every discovered day
 uv run python -m advent_of_code.year2026.day01.day01
-uv run python -m unittest discover -s tests -v
+uv run test                            # run all test suites
+uv run test 2026                       # run one year
+uv run test 2026 10                    # run one day
 ```
 
 The runner discovers `src/advent_of_code/yearYYYY/dayNN.py`. Omitted selections are prompted for,
@@ -26,7 +28,8 @@ Save private inputs as `../inputs/<year>/dayNN.txt`. To use another directory, s
 path. Record answers beside the input as `dayNN.expected.json`, for example `{"part1": 1, "part2": 2}`.
 Neither inputs nor personal answers should be committed.
 
-Tests live in `tests/`, with puzzle tests grouped by year (for example, `tests/year2026/test_day01.py`)
+Run `uv run test` for terminal results grouped by year and day, or select a year and optionally a day. Standard `unittest` options,
+including `-k`, `-f` and `-q`, are supported. Tests live in `tests/`, with puzzle tests grouped by year (for example, `tests/year2026/test_day01.py`)
 and runner and helper tests at the top level. Add an `__init__.py` file in each year's test directory so
 `unittest` discovers its tests. Add puzzle-page examples before the full-input checks; `pending` from
 `advent_of_code.testing` skips unfinished parts, and `full_input_tests(year, day, part1, part2)` supplies a
